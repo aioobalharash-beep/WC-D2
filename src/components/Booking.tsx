@@ -695,53 +695,58 @@ export const Booking: React.FC = () => {
     }
   };
 
-  if (loading) return <div className="p-8 animate-pulse"><div className="h-96 bg-primary-navy/5 rounded-xl" /></div>;
+  if (loading) return <div className="p-8 animate-pulse"><div className="h-96 bg-bx-black/10" /></div>;
 
   return (
-    <div className="px-4 py-6 sm:px-6 space-y-10 max-w-lg mx-auto">
-      {/* Back Button */}
+    <div className="px-4 py-6 sm:px-6 space-y-8 max-w-2xl mx-auto">
+      {/* Back Button — block-style, snap on click */}
       <button
         onClick={() => navigate('/')}
-        className="flex items-center gap-2 text-primary-navy/60 hover:text-primary-navy transition-colors text-sm font-medium"
+        className="inline-flex items-center gap-2 border-2 border-bx-black bg-bx-white text-bx-black hover:bg-bx-black hover:text-bx-orange transition-colors duration-100 px-3 py-2 font-headline uppercase text-xs tracking-widest"
       >
-        <ArrowLeft size={18} />
+        <ArrowLeft size={16} strokeWidth={3} />
         {t('login.backToHome')}
       </button>
 
-      <section className="text-center space-y-2">
-        <span className="text-secondary-gold font-bold tracking-widest text-[10px] uppercase">{t('booking.bookYourStay')}</span>
-        <h2 className="font-headline text-2xl sm:text-4xl font-bold text-primary-navy">{t('booking.selectDates')}</h2>
-        <p className="text-primary-navy/60 text-sm max-w-xs mx-auto">
-          {t('booking.selectDatesDesc', { name: property?.name || t('common.alMalak') })}
-        </p>
+      {/* BRUTALIST HERO — split header, oversized type, accent-stamped */}
+      <section className="border-2 border-bx-black">
+        <div className="grid grid-cols-1 sm:grid-cols-3">
+          <div className="sm:col-span-1 bg-bx-orange p-4 border-b-2 sm:border-b-0 sm:border-r-2 border-bx-black flex items-center">
+            <span className="font-headline uppercase text-xs tracking-widest text-bx-black">
+              // {t('booking.bookYourStay')}
+            </span>
+          </div>
+          <div className="sm:col-span-2 p-5 sm:p-6">
+            <h2 className="font-headline uppercase text-bx-black text-3xl sm:text-5xl leading-[0.9] tracking-tight">
+              {t('booking.selectDates')}
+            </h2>
+            <p className="font-mono text-bx-black/70 text-xs sm:text-sm mt-3">
+              {t('booking.selectDatesDesc', { name: property?.name || t('common.alMalak') })}
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Maintenance Mode Banner */}
+      {/* Maintenance Mode Banner — brutalist alert block */}
       {maintenanceMode && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-red-50 border border-red-200 rounded-[20px] p-6 text-center space-y-2"
-        >
-          <div className="w-12 h-12 bg-red-100 rounded-full mx-auto flex items-center justify-center">
-            <AlertCircle size={24} className="text-red-500" />
+        <div className="border-2 border-bx-black bg-bx-orange p-5 flex items-center gap-4">
+          <AlertCircle size={28} strokeWidth={2.5} className="text-bx-black shrink-0" />
+          <div>
+            <h3 className="font-headline uppercase text-bx-black text-xl leading-none">
+              {t('booking.maintenanceMode')}
+            </h3>
+            <p className="font-mono text-bx-black/80 text-xs mt-1">
+              Our chalets are currently under maintenance. Please check back soon for availability.
+            </p>
           </div>
-          <h3 className="font-headline font-bold text-red-700 text-lg">{t('booking.maintenanceMode')}</h3>
-          <p className="text-red-600/70 text-sm max-w-xs mx-auto">
-            Our chalets are currently under maintenance. Please check back soon for availability.
-          </p>
-        </motion.div>
+        </div>
       )}
 
       {submitError && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium"
-        >
-          <AlertCircle size={18} />
+        <div className="flex items-center gap-3 border-2 border-bx-black bg-bx-white text-bx-black p-4 font-mono text-sm">
+          <AlertCircle size={18} strokeWidth={3} className="text-bx-orange" />
           {submitError}
-        </motion.div>
+        </div>
       )}
 
       {/* Stay Type Selector — options filtered by client features */}
@@ -1409,7 +1414,7 @@ export const Booking: React.FC = () => {
         <button
           onClick={handleSubmit}
           disabled={submitting || (features.hasIdUpload && (idUploading || !idImageUrl)) || (!isDayUse && nights === 0) || maintenanceMode || (!!termsOfStay && !termsAccepted)}
-          className="w-full bg-primary-navy text-white py-5 rounded-[20px] font-bold text-sm uppercase tracking-widest shadow-xl shadow-primary-navy/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full border-2 border-bx-black bg-bx-black text-bx-white hover:bg-bx-orange hover:text-bx-black active:bg-bx-blue active:text-bx-white transition-colors duration-100 py-6 font-headline text-base sm:text-lg uppercase tracking-widest flex items-center justify-center gap-3 disabled:opacity-40 disabled:cursor-not-allowed bx-hard"
         >
           {submitting ? (
             thawaniSimulating ? (

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { Calendar as CalendarIcon, Instagram, MessageCircle, MapPin, Check } from 'lucide-react';
+import { Calendar as CalendarIcon, Instagram, MessageCircle, MapPin, ArrowUpRight } from 'lucide-react';
 import { OptimizedImage } from './OptimizedImage';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../services/firebase';
@@ -41,7 +40,7 @@ const getMinPrice = (pricing: PricingSettings | undefined, fallback: number): nu
     pricing.sunday_rate, pricing.monday_rate, pricing.tuesday_rate,
     pricing.wednesday_rate, pricing.thursday_rate, pricing.friday_rate,
     pricing.saturday_rate,
-    pricing.weekday_rate, // legacy
+    pricing.weekday_rate,
   ];
   const slotRates = (pricing.day_use_slots || []).flatMap(slot => [
     slot.sunday_rate, slot.monday_rate, slot.tuesday_rate,
@@ -100,7 +99,8 @@ const DEFAULTS: PropertyDetails = {
   area_sqm: 850,
   nightly_rate: 120,
   headline: 'Curated Excellence',
-  description: 'Nestled in the heart of the Omani landscape, Woody Chalete offers an unparalleled blend of modern luxury and heritage-inspired architecture. Every corner of this estate has been curated to provide a seamless flow between indoor relaxation and outdoor majesty.',
+  description:
+    'Nestled in the heart of the Omani landscape, Woody Chalete offers an unparalleled blend of modern luxury and heritage-inspired architecture. Every corner of this estate has been curated to provide a seamless flow between indoor relaxation and outdoor majesty.',
   featureSections: [],
   gallery: [
     { url: 'https://picsum.photos/seed/oman-bedroom-1/800/1000', label: 'Master Suite: Serene Sands' },
@@ -126,69 +126,47 @@ const Footer = React.memo<FooterProps>(({ chaletName, footerText, whatsappNumber
   const waHref = whatsappHref(config.social.whatsapp) || whatsappHref(whatsappNumber);
   const year = new Date().getFullYear();
   return (
-    <footer className="w-full py-12 px-8 bg-white border-t border-primary-navy/5 flex flex-col items-center gap-6">
-      <div className="text-secondary-gold font-bold font-headline text-xl">{chaletName}</div>
-      {footerText ? (
-        <p className="text-xs text-center text-primary-navy/60 leading-relaxed max-w-xs whitespace-pre-line">
-          {footerText}
-        </p>
-      ) : (
-        <p className="text-xs text-center text-primary-navy/60 leading-relaxed max-w-xs">
-          &copy; {year} {chaletName}
-        </p>
-      )}
-      {licenseNumber && (
-        <div className="text-[10px] text-primary-navy/30 uppercase font-bold tracking-widest text-center">
-          {t('sanctuary.tourismLicense')}: {licenseNumber}
+    <footer className="w-full bg-bx-white border-t-2 border-bx-black">
+      <div className="grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-bx-black">
+        <div className="p-8 flex flex-col gap-3">
+          <div className="font-headline text-3xl uppercase text-bx-black leading-none">{chaletName}</div>
+          <p className="text-[11px] font-mono text-bx-black/70 whitespace-pre-line">
+            {footerText || `© ${year} ${chaletName}`}
+          </p>
+          {licenseNumber && (
+            <div className="mt-auto inline-flex w-fit border-2 border-bx-black px-2 py-1 text-[10px] uppercase font-headline tracking-widest">
+              {t('sanctuary.tourismLicense')}: {licenseNumber}
+            </div>
+          )}
         </div>
-      )}
-      <div className="flex gap-6 items-center">
-        <button onClick={onTerms} className="text-xs text-primary-navy/60 underline font-bold">{termsLabel}</button>
-        <button onClick={onAbout} className="text-xs text-primary-navy/60 underline font-bold">{aboutLabel}</button>
+
+        <div className="p-8 flex flex-col gap-3">
+          <span className="font-headline uppercase text-[10px] tracking-widest text-bx-black/60">// LINKS</span>
+          <button onClick={onTerms} className="w-fit font-headline uppercase tracking-widest text-sm border-b-2 border-bx-black hover:text-bx-orange transition-colors duration-100">
+            {termsLabel}
+          </button>
+          <button onClick={onAbout} className="w-fit font-headline uppercase tracking-widest text-sm border-b-2 border-bx-black hover:text-bx-orange transition-colors duration-100">
+            {aboutLabel}
+          </button>
+        </div>
+
+        <div className="p-8 flex flex-col gap-3">
+          <span className="font-headline uppercase text-[10px] tracking-widest text-bx-black/60">// CONTACT</span>
+          <div className="flex flex-col gap-2 font-mono text-sm">
+            {waHref && (
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-bx-orange transition-colors duration-100">
+                <MessageCircle size={16} strokeWidth={2.5} /> WHATSAPP
+              </a>
+            )}
+            <a href="https://www.instagram.com/wooody_chalete/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-bx-orange transition-colors duration-100">
+              <Instagram size={16} strokeWidth={2.5} /> INSTAGRAM
+            </a>
+            <a href={getClientConfig().location.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-bx-orange transition-colors duration-100">
+              <MapPin size={16} strokeWidth={2.5} /> LOCATION
+            </a>
+          </div>
+        </div>
       </div>
-      <div className="flex gap-6 mt-2 items-center">
-        {waHref && (
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp"
-            className="flex items-center gap-2 text-primary-navy/60 hover:text-secondary-gold transition-colors"
-          >
-            <MessageCircle size={20} />
-            <span className="text-xs font-bold">WhatsApp</span>
-          </a>
-        )}
-        <a
-          href="https://www.instagram.com/wooody_chalete/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram"
-          className="flex items-center gap-2 text-primary-navy/60 hover:text-secondary-gold transition-colors"
-        >
-          <Instagram size={20} />
-          <span className="text-xs font-bold">Instagram</span>
-        </a>
-        <a
-          href={getClientConfig().location.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Location"
-          className="flex items-center gap-2 text-primary-navy/60 hover:text-secondary-gold transition-colors"
-        >
-          <MapPin size={20} />
-          <span className="text-xs font-bold">
-            <span dir="rtl" lang="ar">الموقع</span>
-            <span className="mx-1 text-secondary-gold/70" aria-hidden="true">|</span>
-            <span dir="ltr" lang="en">Location</span>
-          </span>
-        </a>
-      </div>
-      {footerText && (
-        <p className="text-[10px] text-center text-primary-navy/40 font-bold">
-          &copy; {year} {chaletName}
-        </p>
-      )}
     </footer>
   );
 });
@@ -206,7 +184,7 @@ export const Sanctuary: React.FC = () => {
       doc(db, 'settings', 'property_details'),
       (snap) => {
         if (snap.exists()) {
-          setData({ ...DEFAULTS, ...snap.data() as PropertyDetails });
+          setData({ ...DEFAULTS, ...(snap.data() as PropertyDetails) });
         }
         setLoading(false);
       },
@@ -220,123 +198,169 @@ export const Sanctuary: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="space-y-8 pb-12 animate-pulse">
-        <div className="px-6 mt-8 space-y-4">
-          <div className="h-4 bg-primary-navy/5 rounded w-32" />
-          <div className="h-8 bg-primary-navy/5 rounded w-64" />
-          <div className="flex gap-4 overflow-hidden">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="flex-none w-[85vw] md:w-[600px]">
-                <div className="aspect-[4/5] md:aspect-video rounded-[20px] bg-primary-navy/5" />
-                <div className="mt-3 h-3.5 bg-primary-navy/5 rounded w-40 mx-1" />
-              </div>
-            ))}
-          </div>
+      <div className="space-y-0 pb-12 animate-pulse">
+        <div className="border-b-2 border-bx-black p-6 space-y-4">
+          <div className="h-4 bg-bx-black/10 w-32" />
+          <div className="h-12 bg-bx-black/10 w-64" />
         </div>
-        <div className="px-6 space-y-3">
-          <div className="h-6 bg-primary-navy/5 rounded w-48" />
-          <div className="h-4 bg-primary-navy/5 rounded w-full" />
-          <div className="h-4 bg-primary-navy/5 rounded w-3/4" />
-        </div>
-        <div className="px-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-full bg-white p-6 rounded-2xl border border-primary-navy/5 shadow-sm space-y-4">
-              <div className="h-5 bg-primary-navy/5 rounded w-24" />
-              <div className="space-y-2.5">
-                <div className="h-4 bg-primary-navy/5 rounded w-full" />
-                <div className="h-4 bg-primary-navy/5 rounded w-3/4" />
-                <div className="h-4 bg-primary-navy/5 rounded w-5/6" />
-              </div>
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border-b-2 border-bx-black">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="aspect-[4/5] bg-bx-black/10 border-r-2 last:border-r-0 border-bx-black" />
           ))}
         </div>
       </div>
     );
   }
 
+  const minPrice = getMinPrice(data.pricing, data.nightly_rate);
+  const propertyName = bl(data.name, lang);
+
   return (
-    <div className="space-y-12 pb-12">
-      {/* Hero Gallery */}
-      <section className="px-6 mt-8">
-        <div className="flex justify-between items-end mb-6">
-          <div>
-            <span className="text-secondary-gold font-bold tracking-widest text-[10px] uppercase block mb-1">{t('sanctuary.estatePreview')}</span>
-            <h2 className="font-headline text-3xl font-bold text-primary-navy">{bl(data.name, lang)}</h2>
+    <div className="space-y-0 pb-12">
+      {/* ─── HERO BLOCK ──────────────────────────────────────────────────── */}
+      <section className="border-b-2 border-bx-black">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left: identity + price */}
+          <div className="lg:col-span-5 p-8 lg:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-bx-black flex flex-col justify-between gap-8">
+            <div className="space-y-4">
+              <span className="inline-block border-2 border-bx-black px-2 py-1 font-headline text-[10px] uppercase tracking-widest">
+                // {t('sanctuary.estatePreview')}
+              </span>
+              <h1 className="font-headline uppercase text-bx-black leading-[0.85] text-6xl sm:text-7xl lg:text-8xl tracking-tighter break-words">
+                {propertyName}
+              </h1>
+              <p className="font-mono text-sm leading-relaxed text-bx-black/80 max-w-md">
+                {bl(data.description, lang)}
+              </p>
+            </div>
+
+            {/* Oversized price block */}
+            <div className="border-t-2 border-bx-black pt-6 flex items-end justify-between">
+              <div>
+                <div className="font-headline text-[10px] uppercase tracking-widest text-bx-black/60">
+                  {t('sanctuary.from')} / {t('common.perNight')}
+                </div>
+                <div className="font-headline text-7xl lg:text-8xl leading-none text-bx-black">
+                  {minPrice}
+                </div>
+                <div className="font-headline text-2xl uppercase text-bx-orange leading-none mt-1">
+                  {t('common.omr')}
+                </div>
+              </div>
+              <button
+                onClick={() => navigate('/booking')}
+                className="bx-cta whitespace-nowrap"
+              >
+                BOOK NOW
+                <ArrowUpRight size={20} strokeWidth={3} />
+              </button>
+            </div>
+          </div>
+
+          {/* Right: stats grid */}
+          <div className="lg:col-span-7 grid grid-cols-2 grid-rows-2">
+            <StatCell
+              label="CAPACITY"
+              value={`${data.capacity}`}
+              unit="GUESTS"
+              className="border-b-2 border-r-2 border-bx-black"
+            />
+            <StatCell
+              label="AREA"
+              value={`${data.area_sqm}`}
+              unit="SQM"
+              className="border-b-2 border-bx-black"
+              accent
+            />
+            <StatCell
+              label="HEADLINE"
+              value={bl(data.headline, lang)}
+              isText
+              className="border-r-2 border-bx-black"
+            />
+            <StatCell
+              label="STATUS"
+              value="LIVE"
+              unit="// AVAILABLE"
+              accent
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PROPERTY GRID — gallery as engineered tiles ─────────────────── */}
+      <section className="border-b-2 border-bx-black">
+        <div className="flex items-stretch border-b-2 border-bx-black">
+          <div className="px-6 py-4 border-r-2 border-bx-black bg-bx-black text-bx-white font-headline uppercase text-xs tracking-widest">
+            // GALLERY
+          </div>
+          <div className="px-6 py-4 font-mono text-xs flex items-center text-bx-black/70">
+            {data.gallery.length.toString().padStart(2, '0')} UNITS
           </div>
         </div>
 
-        <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-4 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {data.gallery.map((img, i) => (
-            <motion.div
+            <PropertyCard
               key={i}
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="flex-none w-[85vw] md:w-[600px] snap-center"
-            >
-              <OptimizedImage
-                src={img.url}
-                alt={img.label || ''}
-                className="aspect-[4/5] md:aspect-video rounded-[20px] bg-primary-navy/5 shadow-sm"
-              />
-              {img.label && img.label.trim() !== '' && (
-                <p className="mt-3 font-bold text-primary-navy/80 text-sm px-1">{img.label}</p>
-              )}
-            </motion.div>
+              index={i}
+              total={data.gallery.length}
+              image={img.url}
+              label={img.label}
+              price={minPrice}
+              currency={t('common.omr') as string}
+              onSelect={() => navigate('/booking')}
+            />
           ))}
         </div>
       </section>
 
-      {/* Description */}
-      <section className="px-6">
-        <h3 className="font-headline text-xl font-bold mb-4">{bl(data.headline, lang)}</h3>
-        <p className="text-primary-navy/60 leading-relaxed text-sm">{bl(data.description, lang)}</p>
-        <div className="mt-4 text-sm text-primary-navy/60">
-          <span className="font-bold text-secondary-gold">{t('sanctuary.from')} {getMinPrice(data.pricing, data.nightly_rate)} {t('common.omr')}</span> {t('common.perNight')}
-        </div>
-      </section>
-
-      {/* Resort Guide — Categorized Feature Tiles */}
+      {/* ─── FEATURE SECTIONS — categorised brutalist tiles ──────────────── */}
       {data.featureSections && data.featureSections.length > 0 && (
-        <section className="px-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <section className="border-b-2 border-bx-black">
+          <div className="px-6 py-4 border-b-2 border-bx-black bg-bx-black text-bx-white font-headline uppercase text-xs tracking-widest">
+            // SPEC SHEET
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {data.featureSections.map((section, i) => {
               const title = lang === 'ar' ? (section.titleAr || section.titleEn) : (section.titleEn || section.titleAr);
               return (
-                <motion.div
+                <div
                   key={i}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
                   dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                  className="h-full bg-white p-6 rounded-2xl border border-primary-navy/5 shadow-sm"
+                  className={
+                    'p-6 bg-bx-white ' +
+                    (i % 4 !== 3 ? 'lg:border-r-2 ' : '') +
+                    'border-b-2 lg:border-b-0 border-bx-black'
+                  }
                 >
-                  <h4 className="font-headline text-lg font-bold text-secondary-gold mb-4">
+                  <div className="font-headline text-xs uppercase tracking-widest text-bx-black/60 mb-1">
+                    [{(i + 1).toString().padStart(2, '0')}]
+                  </div>
+                  <h4 className="font-headline text-2xl uppercase text-bx-black mb-4 leading-none break-words">
                     {title}
                   </h4>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2 font-mono text-sm">
                     {section.items.map((item, j) => {
                       const label = lang === 'ar' ? (item.ar || item.en) : (item.en || item.ar);
                       return (
-                        <li key={j} className="flex items-start gap-3">
-                          <Check size={14} strokeWidth={2.5} className="text-secondary-gold shrink-0 mt-[5px]" />
-                          <span className="text-base font-medium text-primary-navy/85 leading-relaxed">
-                            {label}
-                          </span>
+                        <li key={j} className="flex items-start gap-2 text-bx-black/85">
+                          <span className="text-bx-orange font-bold mt-0.5">›</span>
+                          <span>{label}</span>
                         </li>
                       );
                     })}
                   </ul>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </section>
       )}
 
-      {/* Footer Info */}
+      {/* ─── FOOTER ──────────────────────────────────────────────────────── */}
       <Footer
-        chaletName={bl(data.name, lang)}
+        chaletName={propertyName}
         footerText={data.footerText ? bl(data.footerText, lang) : ''}
         whatsappNumber={data.whatsappNumber || ''}
         licenseNumber={data.licenseNumber || ''}
@@ -346,14 +370,90 @@ export const Sanctuary: React.FC = () => {
         onAbout={() => navigate('/about')}
       />
 
-      {/* Floating Book Now */}
+      {/* ─── FLOATING BOOK NOW — hard-shadow, snap on click ──────────────── */}
       <button
         onClick={() => navigate('/booking')}
-        className="fixed bottom-[104px] end-[24px] z-[60] flex items-center gap-2 bg-secondary-gold text-primary-navy px-6 py-3.5 rounded-[20px] shadow-[0px_10px_25px_rgba(212,175,55,0.3)] hover:scale-105 transition-transform active:scale-95"
+        className="fixed bottom-[104px] end-6 z-[60] bx-cta bx-hard-hover bx-hard"
       >
-        <CalendarIcon size={20} />
-        <span className="font-bold text-sm tracking-wide">{t('sanctuary.bookNow')}</span>
+        <CalendarIcon size={20} strokeWidth={3} />
+        <span>{t('sanctuary.bookNow')}</span>
       </button>
+    </div>
+  );
+};
+
+/* ─── PRIMITIVES ─────────────────────────────────────────────────────────── */
+
+interface StatCellProps {
+  label: string;
+  value: string;
+  unit?: string;
+  isText?: boolean;
+  accent?: boolean;
+  className?: string;
+}
+
+const StatCell: React.FC<StatCellProps> = ({ label, value, unit, isText, accent, className }) => (
+  <div
+    className={
+      'p-6 lg:p-8 flex flex-col justify-between min-h-[140px] lg:min-h-[200px] ' +
+      (accent ? 'bg-bx-orange text-bx-black ' : 'bg-bx-white text-bx-black ') +
+      (className || '')
+    }
+  >
+    <div className="font-headline text-[10px] uppercase tracking-widest opacity-70">{label}</div>
+    <div className={isText ? 'font-headline text-3xl uppercase leading-none break-words' : 'font-headline text-6xl lg:text-7xl leading-none'}>
+      {value}
+    </div>
+    {unit && <div className="font-mono text-[10px] uppercase tracking-widest opacity-70">{unit}</div>}
+  </div>
+);
+
+interface PropertyCardProps {
+  index: number;
+  total: number;
+  image: string;
+  label: string;
+  price: number;
+  currency: string;
+  onSelect: () => void;
+}
+
+const PropertyCard: React.FC<PropertyCardProps> = ({ index, total, image, label, price, currency, onSelect }) => {
+  // Stamp every card so the grid feels enumerated like a parts catalogue.
+  const stamp = `${(index + 1).toString().padStart(2, '0')}/${total.toString().padStart(2, '0')}`;
+  const lastCol = (index + 1) % 3 === 0;
+  return (
+    <div
+      className={
+        'group relative bg-bx-white border-bx-black border-b-2 ' +
+        (lastCol ? '' : 'lg:border-r-2 ') +
+        'sm:border-r-2 sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r-2 lg:[&:nth-child(3n)]:border-r-0 ' +
+        'transition-transform duration-100 hover:-translate-x-[8px] hover:-translate-y-[8px] hover:bx-hard cursor-pointer'
+      }
+      onClick={onSelect}
+    >
+      <div className="aspect-[4/5] border-b-2 border-bx-black overflow-hidden bg-bx-black/5">
+        <OptimizedImage src={image} alt={label || ''} className="w-full h-full object-cover" />
+      </div>
+      <div className="p-4 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-headline text-[10px] uppercase tracking-widest text-bx-black/60">
+            UNIT [{stamp}]
+          </div>
+          <div className="font-headline uppercase text-lg leading-tight truncate">
+            {label || 'UNTITLED'}
+          </div>
+        </div>
+        <div className="shrink-0 text-end">
+          <div className="font-headline text-2xl leading-none text-bx-black">{price}</div>
+          <div className="font-headline text-[10px] uppercase tracking-widest text-bx-orange">{currency}/NT</div>
+        </div>
+      </div>
+      {/* Index stamp — top-right ticket */}
+      <div className="absolute top-0 end-0 bg-bx-black text-bx-white font-headline text-[10px] uppercase tracking-widest px-2 py-1 border-l-2 border-b-2 border-bx-black">
+        ›
+      </div>
     </div>
   );
 };

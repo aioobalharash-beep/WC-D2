@@ -1,85 +1,166 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Serif:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lato:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700;800&family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   BRUTALIST MODERN — DESIGN SYSTEM
+   Raw, high-contrast, engineered. Pure white + solid black + electric accent.
+   ──────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --font-headline: "Noto Serif", serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --font-lato: "Lato", sans-serif;
+  /* Fonts */
+  --font-headline: "Archivo Black", "Impact", system-ui, sans-serif;
+  --font-body: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+  --font-lato: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
   --font-arabic: "IBM Plex Sans Arabic", sans-serif;
 
-  --color-primary-navy: #1C3A2A;
-  --color-secondary-gold: #C8964A;
-  --color-pearl-white: #F2E8D5;
+  /* Brutalist palette — explicit tokens */
+  --color-bx-white: #FFFFFF;
+  --color-bx-black: #000000;
+  --color-bx-orange: #FF3E00;
+  --color-bx-blue: #0047FF;
 
-  --radius-2xl: 1.25rem;
+  /* Re-skinned legacy tokens — every existing class instantly inherits the
+     brutalist palette without a touch. text/border = solid black,
+     bg = pure white, accent = electric orange. */
+  --color-primary-navy: #000000;
+  --color-secondary-gold: #FF3E00;
+  --color-pearl-white: #FFFFFF;
+
+  /* ANTI-RADIUS RULE — every Tailwind radius scale collapses to 0.
+     `rounded-*` classes become no-ops. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+  --radius-full: 0px;
+
+  /* Snap, don't ease. */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: linear;
 }
 
 @layer base {
   /* ─── Mobile-first base ─────────────────────────────────────────────────── */
 
-  /* Prevent any element from causing horizontal scroll */
   html {
     overflow-x: hidden;
-    /* Fluid base font: 14px on 320px screens → 16px on 430px+ screens */
     font-size: clamp(0.875rem, 3.5vw, 1rem);
-    -webkit-text-size-adjust: 100%; /* stop iOS auto-inflate on landscape */
+    -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-pearl-white text-primary-navy font-body antialiased;
+    @apply bg-bx-white text-bx-black font-body antialiased;
     overflow-x: hidden;
     max-width: 100%;
-    /* Prevent long words / URLs from blowing out containers */
     word-break: break-word;
     overflow-wrap: break-word;
   }
 
-  /* All flex/grid children respect their container — the #1 cause of overflow */
   *, *::before, *::after {
     min-width: 0;
   }
 
-  /* Touch targets: WCAG 2.5.5 / Apple HIG minimum 44 px for form controls */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  select {
-    min-height: 2.75rem; /* 44px */
+  /* THE ANTI-RADIUS RULE — sharp 90° corners, everywhere. */
+  *, *::before, *::after {
+    border-radius: 0 !important;
   }
 
-  /* Images never spill out of their containers */
+  /* Kill the soft drop shadows that came with the previous skin.
+     Brutalist shadows are hard offsets only, applied per-component
+     via the `.bx-hard*` utilities (which use `!important` to win). */
+  * {
+    box-shadow: none;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select, textarea {
+    min-height: 2.75rem;
+    @apply border-2 border-bx-black bg-bx-white text-bx-black font-mono;
+    padding: 0.5rem 0.75rem;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--color-bx-orange);
+    box-shadow: 4px 4px 0 0 var(--color-bx-black);
+  }
+
   img, picture, video, canvas, svg {
     display: block;
     max-width: 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
+    @apply font-headline uppercase tracking-tight text-bx-black;
   }
 
   /* ─── Arabic typography ─────────────────────────────────────────────────── */
   /* Activated via html.ar class set by LanguageContext */
   html.ar body {
-    /* Cairo renders better than IBM Plex on Android; IBM Plex is the fallback */
     font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
-    /* 1.6 prevents diacritic/descender clipping on Android Chrome & Samsung Browser */
     line-height: 1.6;
   }
-
   html.ar h1, html.ar h2, html.ar h3, html.ar h4, html.ar h5, html.ar h6 {
     font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
     font-weight: 700;
     line-height: 1.6;
   }
-
-  /* Override headline/body font utilities when Arabic */
-  html.ar .font-headline {
-    font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
-  }
-  html.ar .font-body {
-    font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
-  }
+  html.ar .font-headline,
+  html.ar .font-body,
   html.ar .font-lato {
     font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
+  }
+}
+
+/* ─── Brutalist utility classes ───────────────────────────────────────────── */
+@layer utilities {
+  /* Hard offset shadow — the signature brutalist depth cue. */
+  .bx-hard {
+    box-shadow: 8px 8px 0px 0px #000000 !important;
+  }
+  .bx-hard-sm {
+    box-shadow: 4px 4px 0px 0px #000000 !important;
+  }
+  .bx-hard-orange {
+    box-shadow: 8px 8px 0px 0px #FF3E00 !important;
+  }
+  .bx-hard-blue {
+    box-shadow: 8px 8px 0px 0px #0047FF !important;
+  }
+  /* Reveal on hover — translates the element so the shadow "lands". */
+  .bx-hard-hover {
+    transition: box-shadow 100ms linear, transform 100ms linear;
+  }
+  .bx-hard-hover:hover {
+    box-shadow: 8px 8px 0px 0px #000000 !important;
+    transform: translate(-2px, -2px);
+  }
+  .bx-hard-hover:active {
+    box-shadow: 0px 0px 0px 0px #000000 !important;
+    transform: translate(2px, 2px);
+  }
+
+  /* Reverse-fill CTA — black bg flips to accent on hover. */
+  .bx-cta {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-bx-black bg-bx-black text-bx-white font-headline uppercase tracking-wider px-6 py-4 text-base;
+    transition: background-color 100ms linear, color 100ms linear;
+  }
+  .bx-cta:hover {
+    @apply bg-bx-orange text-bx-black;
+  }
+  .bx-cta:active {
+    @apply bg-bx-blue text-bx-white;
+  }
+  .bx-cta-invert {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-bx-black bg-bx-white text-bx-black font-headline uppercase tracking-wider px-6 py-4 text-base;
+    transition: background-color 100ms linear, color 100ms linear;
+  }
+  .bx-cta-invert:hover {
+    @apply bg-bx-black text-bx-orange;
   }
 }
 
